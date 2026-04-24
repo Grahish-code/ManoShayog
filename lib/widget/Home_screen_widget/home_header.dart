@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../Screens/Pages/Profile_Page.dart';
 import '../../app_colors.dart';
 import '../../providers/user_data_provider.dart';
+// Import your profile page
+// import '../../pages/profile_page.dart'; // Adjust the path as needed
 
 class HomeHeader extends ConsumerWidget {
   const HomeHeader({super.key});
@@ -85,30 +88,41 @@ class HomeHeader extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.25),
-                    shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: Offset(0, 2))],
+            GestureDetector(
+              onTap: () {
+                // Navigate to profile page
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ProfilePage(), // Replace with your actual profile page
                   ),
-                  child: const Icon(LucideIcons.user, color: AppColors.headerText, size: 24),
-                ),
-                const SizedBox(width: 16),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('ManoSahyog', style: TextStyle(color: AppColors.headerText, fontSize: 24, fontWeight: FontWeight.w700, fontFamily: 'Inter'), overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 4),
-                      Text('Find your inner peace', style: TextStyle(color: AppColors.headerText.withOpacity(0.9), fontSize: 13, fontFamily: 'Inter'), overflow: TextOverflow.ellipsis),
-                    ],
+                );
+              },
+              child: Row(
+                children: [
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.25),
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: Offset(0, 2))],
+                    ),
+                    child: const Icon(LucideIcons.user, color: AppColors.headerText, size: 24),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 16),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('ManoSahyog', style: TextStyle(color: AppColors.headerText, fontSize: 24, fontWeight: FontWeight.w700, fontFamily: 'Inter'), overflow: TextOverflow.ellipsis),
+                        const SizedBox(height: 4),
+                        Text('Find your inner peace', style: TextStyle(color: AppColors.headerText.withOpacity(0.9), fontSize: 13, fontFamily: 'Inter'), overflow: TextOverflow.ellipsis),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

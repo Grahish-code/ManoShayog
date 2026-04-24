@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:manosahoyog_flutter/Screens/Pages/profile_completion_page.dart';
 import '../../app_colors.dart';
 import '../../main.dart';
@@ -29,6 +30,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
         email.isEmpty ||
         password.isEmpty ||
         confirmPassword.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Please fill all fields'),
@@ -39,6 +41,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     }
 
     if (password != confirmPassword) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Passwords do not match'),
@@ -52,15 +55,22 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
 
     try {
       await AuthService().signUpWithEmail(email, password, name);
-      // DON'T NAVIGATE - Go Router handles this automatically!
+
+      if (!mounted) return;
+
+      // ✅ NAVIGATE HERE - Go to profile completion page
+      context.go('/profile-completion');
+
     } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Sign up failed: $e'), backgroundColor: Colors.red),
       );
     }
-
-    setState(() => _isLoading = false);
   }
+
 
   @override
   Widget build(BuildContext context) {

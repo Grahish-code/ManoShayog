@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../Screens/Pages/Meditation_page.dart';
+import '../../Screens/Pages/game_page.dart';
+import '../../Screens/Pages/song_page.dart';
 
 
 class WellnessJourneyItem {
   final String title;
+  final String subtitle;
   final IconData icon;
   final Color backgroundColor;
   final Color iconColor;
@@ -12,6 +15,7 @@ class WellnessJourneyItem {
 
   const WellnessJourneyItem({
     required this.title,
+    required this.subtitle,
     required this.icon,
     required this.backgroundColor,
     required this.iconColor,
@@ -20,51 +24,57 @@ class WellnessJourneyItem {
 
   static List<WellnessJourneyItem> getItems(BuildContext context) => [
     WellnessJourneyItem(
-      title: 'Breathing Exercise',
-      icon: LucideIcons.wind,
+      title: 'Songs',
+      subtitle: 'AI suggested songs for you',
+      icon: LucideIcons.music,
       backgroundColor: AppColors.accentSunset,
       iconColor: AppColors.primaryGolden,
       onTap: () {
-        // Navigate to breathing exercise page
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Breathing Exercise - Coming Soon!')),
-        );
-      },
-    ),
-    WellnessJourneyItem(
-      title: 'Meditation',
-      icon: LucideIcons.heart,
-      backgroundColor: AppColors.accentSage.withOpacity(0.3),
-      iconColor: AppColors.sageGreen,
-      onTap: () {
-        // Navigate to meditation page
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => MeditationPage(), // Make sure to import MeditationPage
+            builder: (context) => SongsPage(),
           ),
         );
       },
     ),
     WellnessJourneyItem(
-      title: 'Talk',
-      icon: LucideIcons.messageCircle,
-      backgroundColor: AppColors.cardBackgroundWhite,
+      title: 'Games',
+      subtitle: 'Fun games to boost mood',
+      icon: LucideIcons.gamepad2,
+      backgroundColor: AppColors.primaryGolden.withOpacity(0.15),
       iconColor: AppColors.primaryGolden,
       onTap: () {
-        // Navigate to talk/chat page
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Talk Feature - Coming Soon!')),
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => GamesPage(),
+          ),
+        );
+      },
+    ),
+    WellnessJourneyItem(
+      title: 'Meditation',
+      subtitle: 'Guided sessions for peace',
+      icon: LucideIcons.heart,
+      backgroundColor: AppColors.accentSage.withOpacity(0.3),
+      iconColor: AppColors.sageGreen,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => MeditationPage(),
+          ),
         );
       },
     ),
     WellnessJourneyItem(
       title: 'Sleep',
+      subtitle: 'Relaxing sounds for sleep',
       icon: LucideIcons.moon,
       backgroundColor: AppColors.accentSunset,
       iconColor: AppColors.primaryGolden,
       onTap: () {
-        // Navigate to sleep page
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Sleep Feature - Coming Soon!')),
         );
@@ -78,11 +88,13 @@ class WellnessJourney extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final items = WellnessJourneyItem.getItems(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 16),
+          padding: const EdgeInsets.only(left: 4),
           child: Text(
               'Wellness Journey',
               style: TextStyle(
@@ -93,21 +105,27 @@ class WellnessJourney extends StatelessWidget {
               )
           ),
         ),
-        SizedBox(
-          height: 130,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            itemCount: WellnessJourneyItem.getItems(context).length,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 0),
+
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.only(top: 8),  // Add this line
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.1,
+            ),
+            itemCount: items.length,
             itemBuilder: (context, index) {
-              final item = WellnessJourneyItem.getItems(context)[index];
+              final item = items[index];
               return GestureDetector(
                 onTap: item.onTap,
                 child: AnimatedContainer(
                   duration: Duration(milliseconds: 200),
-                  width: 100,
-                  margin: const EdgeInsets.only(right: 16),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(1),
                   decoration: BoxDecoration(
                     color: item.backgroundColor,
                     borderRadius: BorderRadius.circular(16),
@@ -133,7 +151,7 @@ class WellnessJourney extends StatelessWidget {
                         child: Icon(
                             item.icon,
                             color: item.iconColor,
-                            size: 20
+                            size: 22
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -142,9 +160,23 @@ class WellnessJourney extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               color: AppColors.textPrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
                               fontFamily: 'Inter'
+                          )
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                          item.subtitle,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: AppColors.textPrimary.withOpacity(0.6),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              fontFamily: 'Inter',
+                              height: 1.3
                           )
                       ),
                     ],
@@ -154,23 +186,7 @@ class WellnessJourney extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(4, (index) {
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: index == 0 ? 20 : 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: index == 0 ? AppColors.primaryGolden : AppColors.primaryGolden.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            );
-          }),
-        ),
       ],
     );
   }
 }
-

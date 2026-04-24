@@ -14,7 +14,8 @@ class Activity {
   factory Activity.fromMap(Map<String, dynamic> map) {
     return Activity(
       name: map['name'] ?? '',
-      description: map['description'] ?? '',
+      // Fix: AI sends 'reason', so we check for both 'description' and 'reason'
+      description: map['description'] ?? map['reason'] ?? '',
     );
   }
 
@@ -33,7 +34,8 @@ class Game {
   factory Game.fromMap(Map<String, dynamic> map) {
     return Game(
       name: map['name'] ?? '',
-      description: map['description'] ?? '',
+      // Fix: AI sends 'reason', so we check for both 'description' and 'reason'
+      description: map['description'] ?? map['reason'] ?? '',
     );
   }
 
@@ -54,7 +56,8 @@ class Song {
     return Song(
       title: map['title'] ?? '',
       artist: map['artist'] ?? '',
-      description: map['description'] ?? '',
+      // Fix: AI sends 'reason', so we check for both 'description' and 'reason'
+      description: map['description'] ?? map['reason'] ?? '',
     );
   }
 
@@ -138,9 +141,50 @@ class UserData {
     print('🔥 FIRESTORE DATA FETCHED:');
     print('📋 User Data Keys: ${userData.keys.toList()}');
 
-    // Get aiAnalysis from userData directly (not subcollection)
-    final aiData = userData['aiAnalysis'] as Map<String, dynamic>?;
+    // ==========================================
+    // 🛠️ ROBUST AI DATA PARSING LOGIC START
+    // ==========================================
+    dynamic rawAiData = userData['aiAnalysis'];
+    Map<String, dynamic>? aiData;
+
+    if (rawAiData is String) {
+      print('⚠️ aiAnalysis came back as a String! Attempting to clean Markdown and parse...');
+      try {
+        // Clean markdown backticks if they exist
+        String cleanedString = rawAiData
+            .replaceAll('```json', '')
+            .replaceAll('```', '')
+            .trim();
+
+        // Extract ONLY the JSON part (ignores any extra text before or after)
+        int startIndex = cleanedString.indexOf('{');
+        int endIndex = cleanedString.lastIndexOf('}');
+
+        if (startIndex != -1 && endIndex != -1) {
+          cleanedString = cleanedString.substring(startIndex, endIndex + 1);
+          // Parse the cleaned string into a Map
+          aiData = jsonDecode(cleanedString) as Map<String, dynamic>;
+          print('✅ Successfully parsed AI String to Map!');
+        } else {
+          print('❌ Could not find valid JSON object in string. Start: $startIndex, End: $endIndex');
+        }
+      } catch (e) {
+        print('❌ Error parsing AI string: $e');
+      }
+    } else if (rawAiData is Map) {
+      print('✅ aiAnalysis is already a Map. No cleaning needed.');
+      // Safely cast the map
+      aiData = Map<String, dynamic>.from(rawAiData);
+    } else if (rawAiData == null) {
+      print('ℹ️ aiAnalysis is null in Firestore.');
+    } else {
+      print('❌ Unknown type for aiAnalysis: ${rawAiData.runtimeType}');
+    }
+
     print('🤖 AI Data Keys: ${aiData?.keys.toList() ?? 'NULL'}');
+    // ==========================================
+    // 🛠️ ROBUST AI DATA PARSING LOGIC END
+    // ==========================================
 
     // Calculate age from dateOfBirth
     int? calculatedAge;
@@ -390,7 +434,7 @@ class UserDataNotifier extends AsyncNotifier<UserData?> {
     return await _fetchFromFirestore();
   }
 
-  // Fetch all user data from Firestore - FIXED: aiAnalysis is in the main document
+  // Fetch all user data from Firestore
   Future<UserData?> _fetchFromFirestore() async {
     try {
       final user = FirebaseAuth.instance.currentUser;
